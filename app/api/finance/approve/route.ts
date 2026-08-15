@@ -52,10 +52,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Could not check existing tickets.' }, { status: 500 });
   }
 
-  const hasLinkedTickets = attendees.some((attendee) => Boolean(attendee.ticket_id));
   const hasExistingTickets = Boolean(existingTickets && existingTickets.length > 0);
 
-  if (order.payment_status === 'paid' || hasLinkedTickets || hasExistingTickets) {
+  if (hasExistingTickets) {
     if (order.payment_status !== 'paid') {
       await supabase
         .from('orders')

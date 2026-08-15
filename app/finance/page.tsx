@@ -58,7 +58,7 @@ export default function FinancePage() {
 
   async function approve(orderId: string) {
     setApprovingId(orderId);
-    setMessage('Approving payment...');
+    setMessage('Issuing tickets...');
     const response = await fetch('/api/finance/approve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -239,10 +239,18 @@ export default function FinancePage() {
                       )}
                       {order.payment_status === 'paid' && (
                         <>
-                          <a className="button secondary" href={`/my-ticket?order=${encodeURIComponent(order.order_number)}`}>Open Tickets</a>
-                          <button className="button green" type="button" onClick={() => resendTickets(order.id)} disabled={resendingId === order.id}>
-                            {resendingId === order.id ? 'Resending...' : 'Resend Ticket Email'}
-                          </button>
+                          {order.tickets?.length ? (
+                            <>
+                              <a className="button secondary" href={`/my-ticket?order=${encodeURIComponent(order.order_number)}`}>Open Tickets</a>
+                              <button className="button green" type="button" onClick={() => resendTickets(order.id)} disabled={resendingId === order.id}>
+                                {resendingId === order.id ? 'Resending...' : 'Resend Ticket Email'}
+                              </button>
+                            </>
+                          ) : (
+                            <button className="button green" type="button" onClick={() => approve(order.id)} disabled={approvingId === order.id}>
+                              {approvingId === order.id ? 'Generating...' : 'Generate Missing Tickets'}
+                            </button>
+                          )}
                         </>
                       )}
                     </div>

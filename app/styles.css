@@ -94,6 +94,12 @@ button, input, select { font: inherit; }
 .attendee-list { color: #d7cbb7; border-top: 1px solid rgba(244,185,66,.18); margin-top: 14px; padding-top: 12px; }
 .ticket-qr { display: block; width: min(220px, 100%); height: auto; background: #fff; border-radius: 8px; padding: 10px; margin: 14px 0; }
 .media-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 1px solid rgba(244,185,66,.22); background: #0d0a06; margin: 12px 0; }
+.programme-section { background: radial-gradient(circle at top, rgba(244,185,66,.12), transparent 36%), linear-gradient(135deg, #050505, #06130c 55%, #0d0a06); }
+.programme-wrap { display: grid; gap: 28px; justify-items: center; }
+.programme-head { max-width: 760px; text-align: center; }
+.programme-head .actions { justify-content: center; }
+.programme-poster { display: block; width: min(100%, 920px); border-radius: 8px; overflow: hidden; border: 1px solid rgba(244,185,66,.34); background: #f8f5f0; box-shadow: 0 34px 100px rgba(0,0,0,.45); }
+.programme-poster img { display: block; width: 100%; height: auto; }
 .toggle-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; color: #d7cbb7; font-weight: 800; }
 .toggle-row label { display: inline-flex; align-items: center; gap: 8px; }
 .warning-text { color: #ffd37a; font-weight: 800; }

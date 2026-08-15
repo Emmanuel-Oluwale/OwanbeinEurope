@@ -16,6 +16,7 @@ export default function EventPage() {
           <a className="logo" href="/">Owanbe in Europe</a>
           <div className="nav-links">
             <a href="/#tickets">Tickets</a>
+            <a href="/programme">Programme</a>
             <a href="/my-orders">My Orders</a>
             <a href="/my-ticket">Find My Ticket</a>
             <a href={eventDetails.instagramUrl}>Instagram</a>
@@ -32,6 +33,7 @@ export default function EventPage() {
             <p className="subtitle">Get ready to vibe with Naija beats and flavors as we bring the ultimate Owanbe party to Prague: music, dancing, great food, fashion, culture, and pure celebration energy.</p>
             <div className="actions">
               <a className="button primary" href="/checkout">Contribute & Reserve</a>
+              <a className="button secondary" href="/programme">View Programme</a>
               <a className="button secondary" href={eventDetails.instagramUrl}>Instagram</a>
             </div>
           </div>

@@ -30,6 +30,11 @@ const links = [
     description: 'Open the live event page exactly as guests see it.'
   },
   {
+    title: 'Order of Programme',
+    href: '/programme',
+    description: 'Share the event schedule page with attendees so they can follow the programme.'
+  },
+  {
     title: 'Media Manager',
     href: '/admin/media',
     description: 'Upload event videos, flyers, sponsor logos, and gallery images to Supabase Storage.'

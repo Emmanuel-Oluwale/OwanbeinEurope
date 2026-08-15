@@ -196,6 +196,7 @@ export default function CheckoutPage() {
           <a className="logo" href="/">Owanbe in Europe</a>
           <div className="nav-links">
             <a href="/events/naija-to-prague-2026">Event</a>
+            <a href="/programme">Programme</a>
             <a href="/my-orders">My Orders</a>
             <a href="/my-ticket">Find My Ticket</a>
           </div>

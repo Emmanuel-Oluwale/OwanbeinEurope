@@ -51,6 +51,9 @@ create table if not exists orders (
   approved_at timestamptz
 );
 
+alter table orders
+add column if not exists payment_qr_url text;
+
 create table if not exists tickets (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -62,6 +65,9 @@ create table if not exists tickets (
   ticket_code text not null unique,
   status text not null default 'valid' check (status in ('valid', 'used', 'cancelled', 'refunded'))
 );
+
+alter table tickets
+add column if not exists qr_image_url text;
 
 create table if not exists order_attendees (
   id uuid primary key default gen_random_uuid(),

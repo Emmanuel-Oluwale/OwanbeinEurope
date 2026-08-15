@@ -86,13 +86,25 @@ export async function POST(request: Request) {
     };
   }));
 
-  const { data: tickets, error: ticketError } = await supabase
+  let { data: tickets, error: ticketError } = await supabase
     .from('tickets')
     .insert(ticketRows)
     .select('id, ticket_code, ticket_type_id, attendee_name, qr_image_url');
 
+  if (ticketError && ticketError.message.includes('qr_image_url')) {
+    const fallbackTicketRows = ticketRows.map(({ qr_image_url: _qrImageUrl, ...ticketRow }) => ticketRow);
+    const fallbackResult = await supabase
+      .from('tickets')
+      .insert(fallbackTicketRows)
+      .select('id, ticket_code, ticket_type_id, attendee_name');
+
+    tickets = fallbackResult.data?.map((ticket) => ({ ...ticket, qr_image_url: null })) || null;
+    ticketError = fallbackResult.error;
+  }
+
   if (ticketError || !tickets) {
-    return NextResponse.json({ error: 'Could not issue tickets.' }, { status: 500 });
+    console.error('Ticket insert failed', ticketError);
+    return NextResponse.json({ error: `Could not issue tickets: ${ticketError?.message || 'Unknown ticket insert error'}` }, { status: 500 });
   }
 
   await Promise.all(tickets.map((ticket, index) => supabase

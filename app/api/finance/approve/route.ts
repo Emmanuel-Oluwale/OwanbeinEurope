@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   }
 
   const ticketRows = await Promise.all(attendees.map(async (attendee, index) => {
-    const ticketCode = makeTicketCode(order.order_number, index);
+    const ticketCode = await makeAvailableTicketCode(supabase, order.order_number, order.id, index);
     const qrCode = await QRCode.toDataURL(ticketCode, { margin: 1, width: 320 });
     let qrImageUrl: string | null = null;
     try {
@@ -168,4 +168,21 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ ok: true, tickets });
+}
+
+async function makeAvailableTicketCode(supabase: ReturnType<typeof getSupabaseAdmin>, orderNumber: string, orderId: string, index: number) {
+  const baseCode = makeTicketCode(orderNumber, index);
+  const { data: existingTicket } = await supabase
+    .from('tickets')
+    .select('order_id')
+    .eq('ticket_code', baseCode)
+    .maybeSingle();
+
+  if (!existingTicket || existingTicket.order_id === orderId) {
+    return baseCode;
+  }
+
+  const compactOrder = orderNumber.replace(/[^A-Z0-9]/gi, '');
+  const orderSuffix = orderId.replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+  return `OIE-TICKET-${compactOrder}-${orderSuffix}-${String(index + 1).padStart(2, '0')}`;
 }

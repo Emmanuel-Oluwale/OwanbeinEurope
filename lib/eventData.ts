@@ -1,4 +1,9 @@
 export const eventSlug = 'naija-to-prague-2026';
+export const eventEndedLabel = 'Event ended';
+
+export function hasEventEnded(slug: string, now = Date.now()) {
+  return slug === eventSlug && now >= Date.parse('2026-08-15T20:00:00+02:00');
+}
 
 export const eventDetails = {
   slug: eventSlug,

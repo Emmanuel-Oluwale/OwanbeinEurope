@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import QRCode from 'qrcode';
-import { eventSlug, getTicketOption } from '@/lib/eventData';
+import { eventEndedLabel, eventSlug, getTicketOption, hasEventEnded } from '@/lib/eventData';
 import { paymentInstructionsHtml, sendBrevoEmail } from '@/lib/brevo';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { buildOrderNumber, buildQrPlatbaPayload, buildSequence, buildVariableSymbol, pickPaymentAccount, sanitizeEmail } from '@/lib/orderUtils';
@@ -34,6 +34,10 @@ export async function POST(request: Request) {
 
     if (requestedEventSlug !== eventSlug) {
       return NextResponse.json({ error: 'Unknown event.' }, { status: 400 });
+    }
+
+    if (hasEventEnded(requestedEventSlug)) {
+      return NextResponse.json({ error: `${eventEndedLabel}. New reservations are closed.` }, { status: 410 });
     }
 
     if (!ticket || quantity < 1 || quantity > 10) {

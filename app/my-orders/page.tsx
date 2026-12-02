@@ -67,7 +67,7 @@ export default function MyOrdersPage() {
         <nav className="container nav">
           <a className="logo" href="/">Owanbe in Europe</a>
           <div className="nav-links">
-            <a href="/checkout">Checkout</a>
+            <a href="/programme">Programme</a>
             <a href="/my-ticket">Find Ticket</a>
           </div>
         </nav>

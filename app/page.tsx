@@ -1,36 +1,6 @@
 import './home-design.css';
 import { HomeClient } from './HomeClient';
-import { eventDetails, ticketOptions } from '@/lib/eventData';
-
-const CHECK_ICON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-    <path d="M5 12l5 5 9-11" />
-  </svg>
-);
-
-const ticketMeta: Record<string, { features: string[]; style: 'primary' | 'ghost'; label: string; vip?: boolean }> = {
-  'early-bird': {
-    features: ['Founding community access', 'Limited availability'],
-    style: 'ghost',
-    label: 'Get Early Access'
-  },
-  regular: {
-    features: ['Full event access', 'Standard entry'],
-    style: 'primary',
-    label: 'Reserve Ticket'
-  },
-  'late-registration': {
-    features: ['Final release batch', 'Full event access'],
-    style: 'ghost',
-    label: 'Last Chance Access'
-  },
-  vip: {
-    features: ['Premium entry', 'Priority experience', 'Elevated seating feel'],
-    style: 'primary',
-    label: 'Upgrade Experience',
-    vip: true
-  }
-};
+import { eventDetails, eventEndedLabel } from '@/lib/eventData';
 
 export default function HomePage() {
   return (
@@ -53,7 +23,7 @@ export default function HomePage() {
           <a href="#faq">FAQ</a>
         </div>
         <div className="nav-cta">
-          <a href="/checkout" className="btn btn-primary">Reserve Your Spot</a>
+          <a href="/programme" className="btn btn-primary">View Programme</a>
           <button className="nav-toggle" id="navToggle" aria-label="Open menu">
             <span /><span /><span />
           </button>
@@ -66,7 +36,7 @@ export default function HomePage() {
         <a href="#details">Event</a>
         <a href="#tickets">Access</a>
         <a href="#faq">FAQ</a>
-        <a href="/checkout" className="btn btn-primary">Reserve Your Spot</a>
+        <a href="/programme" className="btn btn-primary">View Programme</a>
       </div>
 
       {/* ===== HERO ===== */}
@@ -80,7 +50,7 @@ export default function HomePage() {
         <div className="hero-scrim" />
         <div className="hero-inner" style={{ paddingLeft: '74px', paddingRight: '74px' }}>
           <div className="reveal in">
-            <span className="hero-sub">NAIJA TO PRAGUE</span>
+            <span className="hero-sub">NAIJA TO PRAGUE · {eventEndedLabel}</span>
             <h1 className="h-display">Europe&rsquo;s home of Owanbe Culture</h1>
             <p className="hero-tagline">
               A community Owanbe experience in the heart of Prague — music, fashion, food and family, the way home feels.
@@ -107,8 +77,8 @@ export default function HomePage() {
             </span>
           </div>
           <div className="hero-actions reveal in" data-d="2">
-            <a href="/checkout" className="btn btn-primary btn-lg">
-              Reserve Your Spot
+            <a href="/programme" className="btn btn-primary btn-lg">
+              View Programme
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
             <a href="#experience" className="btn btn-ghost btn-lg">View Experience</a>
@@ -212,7 +182,7 @@ export default function HomePage() {
               <h2 className="h-section reveal" data-d="1" style={{ marginTop: '18px' }}>The Owanbe Mood</h2>
             </div>
             <p className="lead reveal" data-d="2" style={{ color: 'color-mix(in oklab, var(--ivory) 72%, transparent)', marginBottom: '8px' }}>
-              This is what Prague will feel like on August&nbsp;15.
+              The inspiration behind Naija to Prague on August&nbsp;15, 2026.
             </p>
           </div>
           <div className="gallery">
@@ -256,12 +226,12 @@ export default function HomePage() {
             </div>
           </div>
           <div className="event-copy">
-            <span className="eyebrow reveal">The Event</span>
+            <span className="eyebrow reveal">{eventEndedLabel}</span>
             <h2 className="event-title reveal" data-d="1" style={{ marginTop: '16px' }}>
               Naija to<br />Prague <span className="yr">2026</span>
             </h2>
             <p className="lead reveal" data-d="2" style={{ marginTop: '24px' }}>
-              A curated Owanbe experience bringing together diaspora culture, music, food and celebration in one unforgettable evening.
+              Naija to Prague brought together diaspora culture, music, food and celebration in one evening.
             </p>
             <div className="detail-list reveal" data-d="3">
               <div className="row">
@@ -293,8 +263,8 @@ export default function HomePage() {
                 <span className="v">{eventDetails.dressCode}</span>
               </div>
             </div>
-            <a href="/checkout" className="btn btn-primary btn-lg reveal" data-d="3" style={{ marginTop: '34px' }}>
-              Reserve Your Spot
+            <a href="/programme" className="btn btn-primary btn-lg reveal" data-d="3" style={{ marginTop: '34px' }}>
+              View Programme
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
           </div>
@@ -305,43 +275,15 @@ export default function HomePage() {
       <section className="section bg-sand grain" id="tickets">
         <div className="wrap">
           <div className="tickets-head">
-            <span className="eyebrow center reveal">Reserve</span>
-            <h2 className="h-section reveal" data-d="1">Choose your access</h2>
+            <span className="eyebrow center reveal">Naija to Prague 2026</span>
+            <h2 className="h-section reveal" data-d="1">{eventEndedLabel}</h2>
             <p className="lead reveal" data-d="2" style={{ textAlign: 'center' }}>
-              Every tier is one room, one night, one family. Choose the entrance that suits you.
+              New reservations are closed. Already booked? You can still look up your order or ticket.
             </p>
-          </div>
-          <div className="ticket-grid">
-            {ticketOptions.map((ticket, i) => {
-              const meta = ticketMeta[ticket.id] ?? { features: [], style: 'ghost' as const, label: 'Reserve', vip: false };
-              return (
-                <article key={ticket.id} className={`ticket reveal${meta.vip ? ' feature' : ''}`} data-d={String(i + 1)}>
-                  {meta.vip && <span className="ribbon">VIP</span>}
-                  <span className="tier">
-                    <svg className="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                      {meta.vip
-                        ? <path d="M5 19l-1-9 4 3 4-6 4 6 4-3-1 9H5Z" />
-                        : ticket.id === 'early-bird'
-                          ? <path d="M12 3v18M5 8l7-5 7 5" />
-                          : ticket.id === 'regular'
-                            ? <><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2 4-4" /></>
-                            : <path d="M5 19l-1-9 4 3 4-6 4 6 4-3-1 9H5Z" />
-                      }
-                    </svg>
-                    {ticket.name}
-                  </span>
-                  <div className="price">{ticket.price.toLocaleString('cs-CZ')} <small>CZK</small></div>
-                  <ul className="feats">
-                    {meta.features.map((f) => (
-                      <li key={f}>{CHECK_ICON}{f}</li>
-                    ))}
-                  </ul>
-                  <a href="/checkout" className={`btn btn-${meta.style}${meta.style === 'ghost' && !meta.vip ? ' on-light' : ''}`}>
-                    {meta.label}
-                  </a>
-                </article>
-              );
-            })}
+            <div className="actions" style={{ justifyContent: 'center' }}>
+              <a href="/my-orders" className="btn btn-primary">My Orders</a>
+              <a href="/my-ticket" className="btn btn-ghost on-light">Find My Ticket</a>
+            </div>
           </div>
         </div>
       </section>
@@ -370,12 +312,12 @@ export default function HomePage() {
             </span>
           </a>
           <div className="invite-copy reveal" data-d="1">
-            <span className="soon">The Official Invitation</span>
+            <span className="soon">From the Event Archive</span>
             <h2 className="h-section" style={{ color: 'var(--ivory)' }}>
-              You&rsquo;re<br />invited.
+              The original<br />flyer.
             </h2>
             <p className="lead" style={{ color: 'color-mix(in oklab, var(--ivory) 80%, transparent)' }}>
-              Fashion, dance, food and full media coverage — from Naija to Prague. Save the flyer, share it with your people, and come dressed as royalty.
+              The original Naija to Prague invitation, kept here as part of the event archive.
             </p>
             <ul className="invite-meta">
               <li>
@@ -405,7 +347,7 @@ export default function HomePage() {
                   <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
                 </svg>
               </a>
-              <a href="/checkout" className="btn btn-ghost btn-lg">Reserve Your Spot</a>
+              <a href="/programme" className="btn btn-ghost btn-lg">View Programme</a>
             </div>
           </div>
         </div>
@@ -423,10 +365,9 @@ export default function HomePage() {
           </div>
           <div className="faq-list reveal" data-d="1">
             {[
-              ['How do I get my ticket?', 'Fill in your details at checkout and pay by Czech bank transfer using your unique reference number. Finance confirms payment manually — once approved, each attendee receives a unique ticket code and QR ready for entry on the night.'],
-              ['Are tickets refundable?', 'No. Funds go directly toward production, venue and catering — the things that make the night feel like home. Please reserve only when you\'re sure.'],
-              ['Can I come alone?', 'Absolutely. Many attendees come solo and connect on-site. Owanbe is built for it — you\'ll leave with new people in your corner.'],
-              ['What should I wear?', 'The dress code is African Royalty. Aso-ebi, gele, agbada, lace, or your finest interpretation of elegance. Come dressed to be photographed.'],
+              ['Can I still buy a ticket?', 'No. The August 2026 event has ended and new reservations are closed.'],
+              ['Can I find an existing ticket?', 'Yes. Use My Orders or Find My Ticket in the Tickets section above.'],
+              ['What was the dress code?', 'African Royalty: aso-ebi, gele, agbada, lace, and other traditional styles.'],
               ['Who are the organizers?', 'We\'re a community of friends and like-minded individuals who came together to feel and give back a little bit of home, outside of home. Owanbe in Europe is built by the diaspora, for the diaspora.']
             ].map(([q, a]) => (
               <div className="faq-item" key={q}>
@@ -446,10 +387,10 @@ export default function HomePage() {
         <div className="final-tint" />
         <div className="wrap final-inner">
           <span className="eyebrow center reveal">August 15 · Prague</span>
-          <h2 className="reveal" data-d="1">Prague is waiting.<br /><em>Home is calling.</em></h2>
+          <h2 className="reveal" data-d="1">Thank you, Prague.<br /><em>Thank you for coming home.</em></h2>
           <div className="final-actions reveal" data-d="2">
-            <a href="/checkout" className="btn btn-primary btn-lg">
-              Reserve Your Spot
+            <a href="/programme" className="btn btn-primary btn-lg">
+              View Programme
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
             <a href={eventDetails.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">

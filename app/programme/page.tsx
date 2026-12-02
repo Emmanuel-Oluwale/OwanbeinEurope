@@ -21,7 +21,7 @@ export default function ProgrammePage() {
           <div className="programme-head">
             <p className="kicker">Naija to Prague 2026</p>
             <h1 className="section-title">Order of Programme</h1>
-            <p className="muted">Use this page during the event to follow the schedule from arrival experience to the final dance.</p>
+            <p className="muted">The original schedule for the August 2026 event, from arrival to the final dance.</p>
             <div className="actions compact-actions">
               <a className="button primary" href={programmeImage} target="_blank" rel="noreferrer">Open Image</a>
               <a className="button secondary" href={programmeImage} download="Owanbe-in-Europe-Order-of-Programme.jpg">Download</a>

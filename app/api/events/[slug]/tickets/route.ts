@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { eventSlug } from '@/lib/eventData';
+import { eventSlug, hasEventEnded } from '@/lib/eventData';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { getFallbackTickets, isTicketVisible, ticketIdFromName } from '@/lib/tickets';
 
@@ -12,6 +12,10 @@ export async function GET(_request: Request, { params }: Params) {
 
   if (slug !== eventSlug) {
     return NextResponse.json({ error: 'Unknown event.' }, { status: 404 });
+  }
+
+  if (hasEventEnded(slug)) {
+    return NextResponse.json({ tickets: [], status: 'ended' });
   }
 
   try {

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getPaymentAccountByLabel, sanitizeEmail } from '@/lib/orderUtils';
+import { isEventPaymentClosed } from '@/lib/eventData';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 
 export async function POST(request: Request) {
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from('orders')
-    .select('id, created_at, order_number, full_name, email, total_amount, payment_status, variable_symbol, payment_account_label, payment_qr_url, tickets(attendee_name, attendee_email, ticket_code, qr_image_url, status)')
+    .select('id, created_at, order_number, full_name, email, total_amount, payment_status, variable_symbol, payment_account_label, payment_qr_url, events(slug), tickets(attendee_name, attendee_email, ticket_code, qr_image_url, status)')
     .eq('email', email)
     .order('created_at', { ascending: false });
 
@@ -22,17 +23,19 @@ export async function POST(request: Request) {
   }
 
   const orders = (data || []).map((order) => {
-    const account = getPaymentAccountByLabel(order.payment_account_label);
+    const paymentClosed = isEventPaymentClosed(order.events);
+    const account = paymentClosed ? null : getPaymentAccountByLabel(order.payment_account_label);
     return {
       createdAt: order.created_at,
       orderNumber: order.order_number,
       buyerName: order.full_name,
       amountCzk: Number(order.total_amount || 0),
       paymentStatus: order.payment_status,
+      paymentClosed,
       variableSymbol: order.variable_symbol,
-      paymentAccountLabel: order.payment_account_label,
-      paymentQrUrl: order.payment_qr_url,
-      accountName: account?.name || order.payment_account_label,
+      paymentAccountLabel: paymentClosed ? null : order.payment_account_label,
+      paymentQrUrl: paymentClosed ? null : order.payment_qr_url,
+      accountName: paymentClosed ? null : account?.name || order.payment_account_label,
       iban: account?.iban || null,
       bic: account?.bic || null,
       orderUrl: `/my-ticket?order=${encodeURIComponent(order.order_number)}`,

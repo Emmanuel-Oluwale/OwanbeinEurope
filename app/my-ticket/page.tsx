@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ArchivedPaymentNotice } from '@/app/components/ArchivedPaymentNotice';
 
 const instagramUrl = 'https://www.instagram.com/owanbeineurope';
 
@@ -9,8 +10,9 @@ type LookupResult = {
   orderNumber?: string;
   amountCzk?: number;
   paymentStatus?: string;
+  paymentClosed?: boolean;
   variableSymbol?: string;
-  paymentAccountLabel?: string;
+  paymentAccountLabel?: string | null;
   paymentQrUrl?: string | null;
   accountName?: string;
   iban?: string;
@@ -99,7 +101,9 @@ export default function MyTicketPage() {
                     <h3>Status: {result.paymentStatus}</h3>
                     <p>Amount: {result.amountCzk?.toLocaleString('cs-CZ')} CZK</p>
 
-                    {result.paymentStatus === 'pending' && (
+                    {result.paymentStatus === 'pending' && result.paymentClosed && <ArchivedPaymentNotice />}
+
+                    {result.paymentStatus === 'pending' && !result.paymentClosed && (
                       <div className="attendee-box">
                         <h3>Payment Pending</h3>
                         <p>We are still waiting for finance to confirm your payment. If you have not paid yet, use the payment details below.</p>

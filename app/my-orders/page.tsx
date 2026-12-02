@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ArchivedPaymentNotice } from '@/app/components/ArchivedPaymentNotice';
 
 type CustomerOrder = {
   createdAt: string;
@@ -8,8 +9,9 @@ type CustomerOrder = {
   buyerName: string;
   amountCzk: number;
   paymentStatus: string;
+  paymentClosed: boolean;
   variableSymbol: string;
-  paymentAccountLabel: string;
+  paymentAccountLabel: string | null;
   paymentQrUrl?: string | null;
   accountName?: string | null;
   iban?: string | null;
@@ -78,7 +80,7 @@ export default function MyOrdersPage() {
           <div>
             <p className="kicker">My Orders</p>
             <h1 className="section-title checkout-title">Your reservations in one place.</h1>
-            <p className="muted">Enter the buyer email used at checkout to view pending payment details, issued tickets, QR codes, and direct ticket links.</p>
+            <p className="muted">Enter the buyer email used at checkout to view order status, issued tickets, and direct ticket links.</p>
           </div>
 
           <form className="checkout-form" onSubmit={submit}>
@@ -108,10 +110,12 @@ export default function MyOrdersPage() {
                           <p><span>Status</span><strong>{order.paymentStatus}</strong></p>
                           <p><span>Created</span><strong>{new Date(order.createdAt).toLocaleString()}</strong></p>
                           <p><span>Variable Symbol</span><strong>{order.variableSymbol}</strong></p>
-                          <p><span>Handler</span><strong>{order.paymentAccountLabel}</strong></p>
+                          {!order.paymentClosed && <p><span>Handler</span><strong>{order.paymentAccountLabel}</strong></p>}
                         </div>
 
-                        {order.paymentStatus !== 'paid' && (
+                        {order.paymentStatus === 'pending' && order.paymentClosed && <ArchivedPaymentNotice />}
+
+                        {order.paymentStatus !== 'paid' && !order.paymentClosed && (
                           <>
                             {order.paymentQrUrl && <img className="ticket-qr" src={order.paymentQrUrl} alt="Bank transfer QR payment code" />}
                             <div className="payment-details">

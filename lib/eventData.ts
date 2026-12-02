@@ -5,6 +5,13 @@ export function hasEventEnded(slug: string, now = Date.now()) {
   return slug === eventSlug && now >= Date.parse('2026-08-15T20:00:00+02:00');
 }
 
+type RelatedEvent = { slug?: string | null };
+
+export function isEventPaymentClosed(event: RelatedEvent | RelatedEvent[] | null | undefined, now = Date.now()) {
+  const relatedEvent = Array.isArray(event) ? event[0] : event;
+  return hasEventEnded(relatedEvent?.slug ?? '', now);
+}
+
 export const eventDetails = {
   slug: eventSlug,
   title: 'Owanbe in Europe: Naija to Prague',

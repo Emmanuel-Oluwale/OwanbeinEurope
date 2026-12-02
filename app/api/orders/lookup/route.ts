@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
+import { isEventPaymentClosed } from '@/lib/eventData';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { getPaymentAccountByLabel, normalizeTicketCode, sanitizeEmail } from '@/lib/orderUtils';
 
-const orderSelect = 'id, order_number, email, total_amount, payment_status, variable_symbol, payment_account_label, payment_qr_url, tickets(id, attendee_name, attendee_email, ticket_code, qr_code, qr_image_url, status)';
+const orderSelect = 'id, order_number, email, total_amount, payment_status, variable_symbol, payment_account_label, payment_qr_url, events(slug), tickets(id, attendee_name, attendee_email, ticket_code, qr_code, qr_image_url, status)';
 
 function paymentDetailsFromLabel(label?: string | null) {
   const account = getPaymentAccountByLabel(label);
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
   if (ticketCode) {
     const { data: ticket, error } = await supabase
       .from('tickets')
-      .select('id, attendee_name, attendee_email, ticket_code, qr_code, qr_image_url, status, orders(order_number, total_amount, payment_status, variable_symbol, payment_account_label, payment_qr_url)')
+      .select('id, attendee_name, attendee_email, ticket_code, qr_code, qr_image_url, status, orders(order_number, total_amount, payment_status, variable_symbol, payment_account_label, payment_qr_url, events(slug))')
       .eq('ticket_code', ticketCode)
       .single();
 
@@ -40,15 +41,17 @@ export async function POST(request: Request) {
     }
 
     const order = Array.isArray(ticket.orders) ? ticket.orders[0] : ticket.orders;
-    const paymentDetails = paymentDetailsFromLabel(order.payment_account_label);
+    const paymentClosed = isEventPaymentClosed(order.events);
+    const paymentDetails = paymentClosed ? null : paymentDetailsFromLabel(order.payment_account_label);
 
     return NextResponse.json({
       orderNumber: order.order_number,
       amountCzk: order.total_amount,
       paymentStatus: order.payment_status,
       variableSymbol: order.variable_symbol,
-      paymentAccountLabel: order.payment_account_label,
-      paymentQrUrl: order.payment_qr_url,
+      paymentAccountLabel: paymentClosed ? null : order.payment_account_label,
+      paymentQrUrl: paymentClosed ? null : order.payment_qr_url,
+      paymentClosed,
       ...paymentDetails,
       tickets: [{
         id: ticket.id,
@@ -77,15 +80,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'No order found for those details.' }, { status: 404 });
   }
 
-  const paymentDetails = paymentDetailsFromLabel(order.payment_account_label);
+  const paymentClosed = isEventPaymentClosed(order.events);
+  const paymentDetails = paymentClosed ? null : paymentDetailsFromLabel(order.payment_account_label);
 
   return NextResponse.json({
     orderNumber: order.order_number,
     amountCzk: order.total_amount,
     paymentStatus: order.payment_status,
     variableSymbol: order.variable_symbol,
-    paymentAccountLabel: order.payment_account_label,
-    paymentQrUrl: order.payment_qr_url,
+    paymentAccountLabel: paymentClosed ? null : order.payment_account_label,
+    paymentQrUrl: paymentClosed ? null : order.payment_qr_url,
+    paymentClosed,
     ...paymentDetails,
     tickets: order.payment_status === 'paid' ? order.tickets : []
   });
